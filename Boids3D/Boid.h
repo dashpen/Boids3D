@@ -1,18 +1,21 @@
 #pragma once
 
 #include <glm/glm.hpp> 
-#include <memory>
+#include <array>
 #include <string_view>
 #include "Shader.h"
+#include "Constants.h"
 
 class Boid
 {
 public:
 	Boid();
 	Boid(const glm::vec2& position, const glm::vec2& heading);
-	void update(Boid* otherBoids, int numBoids);
+	void update();
 	void render();
 	static void initializeShader(std::string_view vertexPath, std::string_view fragmentPath);
+	static void init();
+	static void loop();
 	void checkIfColliding(Boid* otherBoids, int numBoids);
 	//static constexpr float vertices[] = {
 	//	-0.025f, -0.025f,
@@ -48,4 +51,5 @@ private:
 	glm::vec2 velocity;
 	glm::vec2 heading;
 	static Shader shader;
+	static std::array<Boid, Constants::NUM_BOIDS> boids;
 };

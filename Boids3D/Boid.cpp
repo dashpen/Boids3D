@@ -21,14 +21,14 @@ Boid::Boid(const glm::vec2& position, const glm::vec2& velocity)
 	this->heading = glm::normalize(velocity);
 }
 
-void Boid::update(Boid* otherBoids, int numBoids)
-{
+void Boid::update() {
+	int numBoids = boids.size();
 	glm::vec2 acceleration(0.0f, 0.0f);
 	for (int i = 0; i < numBoids; ++i)
 	{
 		float maxAcceleration = maxForce; // Define a maximum acceleration for the boid
-		if (&otherBoids[i] == this) continue; // Avoid self-comparison
-		glm::vec2 direction = otherBoids[i].position - this->position;
+		if (&boids[i] == this) continue; // Avoid self-comparison
+		glm::vec2 direction = boids[i].position - this->position;
 		float distance = glm::length(direction);
 		if (distance > visionDistance) continue;
 		
@@ -41,7 +41,7 @@ void Boid::update(Boid* otherBoids, int numBoids)
 		
 		glm::vec2 collisionAvoidanceForce = glm::vec2(0.0f, 0.0f);
 		if (distance < idealDistance) {
-			collisionAvoidanceForce = glm::normalize(this->position - otherBoids[i].position) * (idealDistance - distance) * 1000.0f;
+			collisionAvoidanceForce = glm::normalize(this->position - boids[i].position) * (idealDistance - distance) * 1000.0f;
 			//collisionAvoidanceForce = glm::vec2(1000.0f, 1000.0f); // Apply a fixed force to avoid collision
 		}
 		acceleration += collisionAvoidanceForce;
@@ -72,6 +72,7 @@ void Boid::update(Boid* otherBoids, int numBoids)
 // }
 
 Shader Boid::shader = Shader(); // Define the shader as a static member
+std::array<Boid, Constants::NUM_BOIDS> Boid::boids{};
 void Boid::initializeShader(std::string_view vertexPath, std::string_view fragmentPath) {
 	shader = Shader(vertexPath.data(), fragmentPath.data());
 }
@@ -85,4 +86,31 @@ void Boid::render() {
 	glm::mat2 transformMatrix = rotationMatrix * scaleMatrix; // Combine rotation and scaling
 	shader.setMat2("boidTransform", transformMatrix);
 	glDrawArrays(GL_TRIANGLES, 0, 3);
+}
+
+void Boid::init() {
+	Boid::initializeShader("boid.vert", "boid.frag");
+
+	for (size_t i = 0; i < boids.size(); ++i)
+	{
+		glm::vec2 randomPosition = glm::vec2(
+			(static_cast<float>(std::rand()) / RAND_MAX) * 2.0f * Constants::HORIZONTAL_BOUNDARY - Constants::HORIZONTAL_BOUNDARY,
+			(static_cast<float>(std::rand()) / RAND_MAX) * 2.0f * Constants::VERTICAL_BOUNDARY - Constants::VERTICAL_BOUNDARY
+		);
+		float randomAngle = static_cast<float>(std::rand()) / RAND_MAX * 2.0f * 3.14159265358979323846f; // Random angle in radians
+		float speed = Boid::maxSpeed;
+		glm::vec2 randomVelocity = glm::vec2(
+			cos(randomAngle) * speed,
+			sin(randomAngle) * speed
+		);
+		boids[i] = Boid(randomPosition, randomVelocity);
+	}
+}
+
+void Boid::loop() {
+	for (size_t i = 0; i < boids.size(); ++i)
+	{
+		boids[i].update();
+		boids[i].render();
+	}
 }

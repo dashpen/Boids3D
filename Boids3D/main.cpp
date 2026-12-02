@@ -53,24 +53,7 @@ int main()
 	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	Boid::initializeShader("boid.vert", "boid.frag");
-
-	constexpr int NUM_BOIDS = Constants::NUM_BOIDS;
-	std::array<Boid, NUM_BOIDS> boids;
-	for (int i = 0; i < NUM_BOIDS; ++i)
-	{
-		glm::vec2 randomPosition = glm::vec2(
-			(static_cast<float>(std::rand()) / RAND_MAX) * 2.0f * Constants::HORIZONTAL_BOUNDARY - Constants::HORIZONTAL_BOUNDARY,
-			(static_cast<float>(std::rand()) / RAND_MAX) * 2.0f * Constants::VERTICAL_BOUNDARY - Constants::VERTICAL_BOUNDARY
-		);
-		float randomAngle = static_cast<float>(std::rand()) / RAND_MAX * 2.0f * 3.14159265358979323846f; // Random angle in radians
-		float speed = Boid::maxSpeed;
-		glm::vec2 randomVelocity = glm::vec2(
-			cos(randomAngle) * speed,
-			sin(randomAngle) * speed
-		);
-		boids[i] = Boid(randomPosition, randomVelocity);
-	}
+    Boid::init();
 
 	//constexpr auto microsecondsPerFrame = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::seconds(1)) / Constants::FRAMES_PER_SECOND;
 	constexpr auto microsecondsPerFrame = std::chrono::microseconds(1000000 / Constants::FRAMES_PER_SECOND);
@@ -82,11 +65,7 @@ int main()
 		glClearColor(0.3f, 0.3f, 0.5f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 		glBindVertexArray(VAO);
-		for (int i = 0; i < NUM_BOIDS; ++i)
-		{
-			boids[i].update(boids.data(), NUM_BOIDS);
-			boids[i].render();
-		}
+        Boid::loop();
 		glfwSwapBuffers(window);
 		glfwPollEvents();
 		auto frameEnd = std::chrono::high_resolution_clock::now();
